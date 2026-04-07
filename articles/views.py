@@ -27,6 +27,8 @@ def detail(request, postId):
     context = {"post": post}
     return HttpResponse(template.render(context, request))
 
+
+
 @login_required
 def generate_ai_content(request):
     if request.method == "POST":
@@ -42,7 +44,7 @@ def generate_ai_content(request):
 
             payload = {
                 "messages": [
-                    {"role": "system", "content": "You are an award-winning editorial writer for The New York Times. Write only the body of the article."},
+                    {"role": "system", "content": "You are a New York Times editorial writer. Write ONLY the article body text. No JSON, no titles."},
                     {"role": "user", "content": f"Write an editorial based on: {title}"}
                 ],
                 "model": "openai"
@@ -50,23 +52,43 @@ def generate_ai_content(request):
 
             response = requests.post(api_url, json=payload, headers=headers, timeout=30)
             
-            
-            ai_output = response.text.strip()
-            
-            if ai_output.startswith('{'):
+            # --- ROBUST PARSING START ---
+            try:
+                # 1. Try to treat it as JSON
+                full_response = response.json()
+                
+                # Navigate the nested dictionary to find the content
+                if isinstance(full_response, dict):
+                    if 'choices' in full_response:
+                        ai_output = full_response['choices'][0]['message']['content']
+                    elif 'content' in full_response:
+                        ai_output = full_response['content']
+                    else:
+                        ai_output = str(full_response)
+                else:
+                    ai_output = str(full_response)
+
+            except (ValueError, json.JSONDecodeError):
+                # 2. If it's NOT JSON, it's probably raw text from the API
+                ai_output = response.text.strip()
+
+            # Final check: If the AI wrapped its answer in a JSON string manually
+            if ai_output.startswith('{') and '"content"' in ai_output:
                 try:
-                    json_data = response.json()
-                    ai_output = json_data.get('content') or json_data.get('choices')[0]['message']['content']
+                    inner_json = json.loads(ai_output)
+                    ai_output = inner_json.get('content', ai_output)
                 except:
-                    pass 
-            
+                    pass
+
             return JsonResponse({"content": ai_output})
 
         except Exception as e:
-            print(f"AI Error: {e}")
-            return JsonResponse({"error": str(e)}, status=500)
+            # Print to your terminal so you can see the EXACT error
+            print(f"--- SERVER ERROR LOG --- \n {e}") 
+            return JsonResponse({"error": "The editorial desk is currently unavailable."}, status=500)
 
     return JsonResponse({"error": "Invalid request"}, status=400)
+
 
 @login_required
 def createpost(request):

@@ -47,7 +47,9 @@
       margin-bottom: 5px;
     }
 
-    .nyt-ai-btn:hover { background: #333; }
+    .nyt-ai-btn:hover {
+      background: #333;
+    }
 
     .nyt-meta-bar {
       border-top: 1px solid #e2e2e2;
@@ -78,8 +80,10 @@
     #nyt-loader {
       display: none;
       position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(255, 255, 255, 0.98);
       z-index: 1000;
       flex-direction: column;
@@ -98,7 +102,11 @@
       margin-bottom: 15px;
     }
 
-    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
   </style>
 
   <div id="nyt-loader">
@@ -108,11 +116,14 @@
 
   <form method="POST">
     {% csrf_token %}
-    
-    <a href="{% url 'index' %}" style="text-decoration:none; font-family:Arial; font-size: 11px; font-weight:700; text-transform:uppercase; color:#326891; display:block; margin-bottom:15px;">← Back to News</a>
+
+    <a href="{% url 'index' %}"
+      style="text-decoration:none; font-family:Arial; font-size: 11px; font-weight:700; text-transform:uppercase; color:#326891; display:block; margin-bottom:15px;">←
+      Back to News</a>
 
     <div class="title-row">
-      <input type="text" name="postTitle" id="id_postTitle" class="nyt-headline-input" placeholder="Enter Headline" required>
+      <input type="text" name="postTitle" id="id_postTitle" class="nyt-headline-input" placeholder="Enter Headline"
+        required>
       <button type="button" class="nyt-ai-btn" onclick="generateEditorial()">Let LLM Write</button>
     </div>
 
@@ -120,58 +131,63 @@
       <span>By The Editorial Board | {% now "F j, Y" %}</span>
     </div>
 
-    <textarea name="postContent" id="id_postContent" class="nyt-content-area" placeholder="Begin the column..."></textarea>
-    
-    <button type="submit" class="nyt-ai-btn" style="width:100%; height:45px; font-size:11px; margin-top:30px;">Publish Editorial</button>
+    <textarea name="postContent" id="id_postContent" class="nyt-content-area"
+      placeholder="Begin the column..."></textarea>
+
+    <button type="submit" class="nyt-ai-btn" style="width:100%; height:45px; font-size:11px; margin-top:30px;">Publish
+      Editorial</button>
   </form>
 </article>
 
 <script>
 
 
-async function generateEditorial() {
+  async function generateEditorial() {
     const title = document.getElementById('id_postTitle').value;
     const contentBox = document.getElementById('id_postContent');
     const loader = document.getElementById('nyt-loader');
 
     if (!title.trim()) {
-        alert("Please provide a headline for the editorial.");
-        return;
+      alert("Please provide a headline for the editorial.");
+      return;
     }
 
     loader.style.display = 'flex';
 
     try {
-        // In createpost.html
-// Replace the old fetch('/generate-ai/') line with this:
+      // In createpost.html
+      // Replace the old fetch('/generate-ai/') line with this:
 
-        const response = await fetch("{% url 'generate_ai' %}", { // Added 'articles/'
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token }}' 
-            },
-            body: JSON.stringify({ title: title })
-        });
+      const response = await fetch("{% url 'generate_ai' %}", { // Added 'articles/'
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ title: title })
+      });
 
-        if (!response.ok) throw new Error("The editorial desk is busy.");
+      if (!response.ok) {
+        console.error("Server Error:", data.error); // Look at this in your Browser Console
+        alert(data.error);
+        return;
+      }
+      const data = await response.json();
+      console.log("Server Response:", data); // Check your F12 Console for this!
 
-        const data = await response.json();
-        console.log("Server Response:", data); // Check your F12 Console for this!
-        
-        if (data.content && data.content.trim().length > 0) {
-            contentBox.value = data.content.trim();
-        } else {
-            // This error triggers if data.content is undefined or ""
-            throw new Error("No content returned");
-        }
+      if (data.content && data.content.trim().length > 0) {
+        contentBox.value = data.content.trim();
+      } else {
+        // This error triggers if data.content is undefined or ""
+        throw new Error("No content returned");
+      }
 
     } catch (error) {
-        console.error("AI Error:", error);
-        alert("The editorial desk is currently unavailable. Please try again.");
+      console.error("AI Error:", error);
+      alert("The editorial desk is currently unavailable. Please try again.");
     } finally {
-        loader.style.display = 'none';
+      loader.style.display = 'none';
     }
-}
+  }
 
 </script>
