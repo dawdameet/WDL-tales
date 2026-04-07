@@ -1,0 +1,107 @@
+{% load i18n %}
+{% load account socialaccount %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Log In - The Editorial Board</title>
+    <style>
+        body { background-color: #fff; margin: 0; padding: 0; }
+        .nyt-login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            font-family: "Georgia", serif;
+            color: #121212;
+            text-align: center;
+            padding: 40px 20px;
+            border: 1px solid #e2e2e2;
+        }
+        .nyt-logo-header {
+            font-family: "Georgia", serif;
+            font-size: 30px;
+            font-weight: 700;
+            border-bottom: 2px solid #121212;
+            display: inline-block;
+            margin-bottom: 25px;
+            padding-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+        .nyt-form-group { text-align: left; margin-bottom: 20px; }
+        .nyt-form-group label {
+            display: block;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #121212;
+        }
+        .nyt-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            font-family: "Georgia", serif;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .nyt-login-btn {
+            width: 100%;
+            background: #121212;
+            color: white;
+            padding: 14px;
+            border: none;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nyt-login-btn:hover { background: #333; }
+        .footer-links { margin-top: 30px; font-family: Arial, sans-serif; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+        .footer-links a { color: #326891; text-decoration: none; font-weight: bold; }
+        .errorlist { color: #b01116; list-style: none; padding: 0; font-family: Arial; font-size: 12px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="nyt-login-container">
+    <div class="nyt-logo-header">The Editorial Board</div>
+    
+    <p style="font-style: italic; color: #666; margin-bottom: 30px;">Access the AI-Powered Newsroom</p>
+
+    <form method="POST" action="{% url 'account_login' %}">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="errorlist">
+                Incorrect email or password. Please try again.
+            </div>
+        {% endif %}
+
+        <div class="nyt-form-group">
+            <label>Email Address</label>
+            <input type="email" name="login" class="nyt-input" required autofocus>
+        </div>
+
+        <div class="nyt-form-group">
+            <label>Password</label>
+            <input type="password" name="password" class="nyt-input" required>
+        </div>
+
+        {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+        {% endif %}
+
+        <button type="submit" class="nyt-login-btn">Sign In</button>
+    </form>
+
+    <div class="footer-links">
+        <span>Need an account? <a href="{{ signup_url }}">Register</a></span>
+    </div>
+</div>
+
+</body>
+</html>

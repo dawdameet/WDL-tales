@@ -1,0 +1,245 @@
+{% load i18n %}
+{% load account socialaccount %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - The Editorial Board</title>
+    <style>
+        /* NYT Base Styles */
+        body { 
+            background-color: #fff; 
+            margin: 0; 
+            padding: 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .nyt-signup-container {
+            max-width: 450px;
+            width: 90%;
+            margin: 40px auto;
+            font-family: "Georgia", serif;
+            color: #121212;
+            text-align: center;
+            padding: 40px 30px;
+            border: 1px solid #e2e2e2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .nyt-logo-header {
+            font-family: "Georgia", serif;
+            font-size: 32px;
+            font-weight: 700;
+            border-bottom: 2px solid #121212;
+            display: inline-block;
+            margin-bottom: 25px;
+            padding-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        .nyt-form-group { 
+            text-align: left; 
+            margin-bottom: 20px; 
+        }
+
+        .nyt-form-group label {
+            display: block;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #121212;
+            letter-spacing: 0.05em;
+        }
+
+        .nyt-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            font-family: "Georgia", serif;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        /* Password Requirement Indicators */
+        #password-requirements {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .req-item {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            transition: 0.3s;
+            color: #b01116; /* NYT Red for invalid */
+            display: flex;
+            align-items: center;
+        }
+
+        .req-item::before {
+            content: "✕";
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        .req-item.valid {
+            color: #1a7322; /* NYT Green for valid */
+        }
+
+        .req-item.valid::before {
+            content: "✓";
+        }
+
+        /* Form Footer & Buttons */
+        .nyt-signup-btn {
+            width: 100%;
+            background: #121212;
+            color: white;
+            padding: 16px;
+            border: none;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .nyt-signup-btn:hover { background: #333; }
+
+        .footer-links { 
+            margin-top: 30px; 
+            font-family: Arial, sans-serif; 
+            font-size: 12px; 
+            border-top: 1px solid #eee; 
+            padding-top: 20px; 
+        }
+
+        .footer-links a { 
+            color: #326891; 
+            text-decoration: none; 
+            font-weight: bold; 
+        }
+
+        .errorlist { 
+            color: #b01116; 
+            list-style: none; 
+            padding: 0; 
+            font-family: Arial; 
+            font-size: 12px; 
+            text-align: left; 
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="nyt-signup-container">
+    <div class="nyt-logo-header">The Editorial Board</div>
+    
+    <p style="font-style: italic; color: #666; margin-bottom: 30px;">Create your credentials to begin drafting.</p>
+
+    <form method="POST" action="{% url 'account_signup' %}" id="signup_form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="errorlist">
+                Please check the details provided.
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="nyt-form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                
+                <input type="{{ field.field.widget.input_type }}" 
+                       name="{{ field.name }}" 
+                       id="{{ field.id_for_label }}" 
+                       class="nyt-input"
+                       {% if field.value %}value="{{ field.value }}"{% endif %}
+                       required>
+
+                {% if field.name == "password1" %}
+                    <div id="password-requirements">
+                        <div id="req-length" class="req-item">8+ Characters</div>
+                        <div id="req-digit" class="req-item">At least 1 Number</div>
+                        <div id="req-upper" class="req-item">At least 1 Uppercase</div>
+                    </div>
+                {% endif %}
+                
+                {% if field.errors %}
+                    <div class="errorlist" style="margin-top: 5px;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="nyt-signup-btn">Create Account</button>
+    </form>
+
+    <div class="footer-links">
+        <span>Already have an account? <a href="{% url 'account_login' %}">Log In</a></span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('id_password1');
+    const reqLength = document.getElementById('req-length');
+    const reqDigit = document.getElementById('req-digit');
+    const reqUpper = document.getElementById('req-upper');
+
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const val = passwordInput.value;
+
+            // 1. Length Check
+            if (val.length >= 8) {
+                reqLength.classList.add('valid');
+            } else {
+                reqLength.classList.remove('valid');
+            }
+
+            // 2. Number Check
+            if (/\d/.test(val)) {
+                reqDigit.classList.add('valid');
+            } else {
+                reqDigit.classList.remove('valid');
+            }
+
+            // 3. Uppercase Check
+            if (/[A-Z]/.test(val)) {
+                reqUpper.classList.add('valid');
+            } else {
+                reqUpper.classList.remove('valid');
+            }
+            
+            // Dynamic Border Color
+            if (val.length >= 8 && /\d/.test(val) && /[A-Z]/.test(val)) {
+                passwordInput.style.borderColor = "#1a7322"; // Green
+            } else if (val.length > 0) {
+                passwordInput.style.borderColor = "#b01116"; // Red while typing/invalid
+            } else {
+                passwordInput.style.borderColor = "#333";    // Neutral
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

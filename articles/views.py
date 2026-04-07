@@ -4,7 +4,7 @@ from django.http import HttpResponse, JsonResponse  # Required for your return s
 from django.template import loader
 from django.shortcuts import render, redirect
 from .models import Post
-
+from django.contrib.auth.decorators import login_required
 # --- Rest of your views below ---
 
 def index(request):
@@ -13,6 +13,7 @@ def index(request):
     context = {"allposts": allposts}
     return HttpResponse(template.render(context, request))
 
+@login_required
 def upvote(request, postId):
     if request.method == "POST":
         post = Post.objects.get(id=postId)
@@ -26,6 +27,7 @@ def detail(request, postId):
     context = {"post": post}
     return HttpResponse(template.render(context, request))
 
+@login_required
 def generate_ai_content(request):
     if request.method == "POST":
         try:
@@ -66,7 +68,7 @@ def generate_ai_content(request):
 
     return JsonResponse({"error": "Invalid request"}, status=400)
 
-
+@login_required
 def createpost(request):
     if request.method == "POST":
         title = request.POST.get('postTitle')
