@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The WDL Tales</title>
+    <style>
+        /* --- NYT GLOBAL STYLES --- */
+        body {
+            background-color: #ffffff;
+            color: #121212;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .nyt-wrapper {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- HEADER / LOGO SECTION --- */
+        .nyt-header {
+            text-align: center;
+            border-bottom: 1px solid #000;
+            padding: 20px 0 10px 0;
+            margin-bottom: 40px;
+        }
+
+        .nyt-logo {
+            font-family: "Cheltenham", "Georgia", serif;
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin: 0;
+            text-transform: capitalize;
+        }
+
+        .nyt-date-bar {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 8px 0;
+            border-top: 1px solid #e2e2e2;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- ACTION BAR --- */
+        .nyt-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .nyt-section-label {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-bottom: 3px solid #000;
+            padding-bottom: 2px;
+            letter-spacing: 0.05em;
+        }
+
+        .nyt-create-btn {
+            background-color: #326891; /* Signature NYT Action Blue */
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            border-radius: 3px;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .nyt-create-btn:hover {
+            background-color: #265171;
+        }
+
+        /* --- POST LIST --- */
+        .nyt-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nyt-list-item {
+            border-bottom: 1px solid #e2e2e2;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nyt-post-link {
+            font-family: "imperial", "georgia", serif;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #121212;
+            text-decoration: none;
+            margin-bottom: 5px;
+        }
+
+        .nyt-post-link:hover {
+            color: #666;
+        }
+
+        .nyt-post-meta {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #727272;
+            text-transform: uppercase;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nyt-upvotes {
+            font-weight: 700;
+            color: #326891;
+        }
+
+        .nyt-empty {
+            font-family: "Georgia", serif;
+            font-style: italic;
+            color: #666;
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        /* Responsive adjustment */
+        @media (max-width: 600px) {
+            .nyt-logo { font-size: 32px; }
+            .nyt-post-link { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nyt-wrapper">
+        <header class="nyt-header">
+            <h1 class="nyt-logo">The WDL Tales</h1>
+            <div class="nyt-date-bar">
+                <span>Tuesday, March 24, 2026</span>
+            </div>
+        </header>
+
+        <div class="nyt-action-bar">
+            <span class="nyt-section-label">All Articles</span>
+            <!-- <a href="/posts/new/" class="nyt-create-btn">+ Create Post</a> -->
+            <a href="{% url 'createpost' %}" class="nyt-create-btn">Create Post</a>
+        </div>
+
+        <main>
+            {% if allposts %}
+                <ul class="nyt-list">
+                    {% for post in allposts %}
+                        <li class="nyt-list-item">
+                            <a class="nyt-post-link" href="/articles/{{ post.id }}/">
+                                {{ post.postTitle }}
+                            </a>
+                            <div class="nyt-post-meta">
+                                <span>Published Today</span>
+                                <span>•</span>
+                                <span class="nyt-upvotes">{{ post.upVotes }} Recommendations</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="nyt-empty">
+                    <p>No posts are available in this section at the moment.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+
+</body>
+</html>

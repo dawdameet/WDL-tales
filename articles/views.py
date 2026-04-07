@@ -1,0 +1,78 @@
+import json        # Required for json.loads()
+import requests    # Required for the API call
+from django.http import HttpResponse, JsonResponse  # Required for your return statements
+from django.template import loader
+from django.shortcuts import render, redirect
+from .models import Post
+
+# --- Rest of your views below ---
+
+def index(request):
+    allposts = Post.objects.all()
+    template = loader.get_template("articles/index.html")
+    context = {"allposts": allposts}
+    return HttpResponse(template.render(context, request))
+
+def upvote(request, postId):
+    if request.method == "POST":
+        post = Post.objects.get(id=postId)
+        post.upVotes += 1
+        post.save()
+    return redirect('detail', postId=postId)
+
+def detail(request, postId):
+    post = Post.objects.get(id=postId)
+    template = loader.get_template("articles/post.html")
+    context = {"post": post}
+    return HttpResponse(template.render(context, request))
+
+def generate_ai_content(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            title = data.get('title')
+
+            api_url = "https://text.pollinations.ai/"
+            headers = {
+                "Authorization": "Bearer sk_Arny5bA9VcfzgNBQGJjwcGdwJkuVNfc8",
+                "Content-Type": "application/json"
+            }
+
+            payload = {
+                "messages": [
+                    {"role": "system", "content": "You are an award-winning editorial writer for The New York Times. Write only the body of the article."},
+                    {"role": "user", "content": f"Write an editorial based on: {title}"}
+                ],
+                "model": "openai"
+            }
+
+            response = requests.post(api_url, json=payload, headers=headers, timeout=30)
+            
+            
+            ai_output = response.text.strip()
+            
+            if ai_output.startswith('{'):
+                try:
+                    json_data = response.json()
+                    ai_output = json_data.get('content') or json_data.get('choices')[0]['message']['content']
+                except:
+                    pass # Fall back to raw text if parsing fails
+            
+            return JsonResponse({"content": ai_output})
+
+        except Exception as e:
+            print(f"AI Error: {e}")
+            return JsonResponse({"error": str(e)}, status=500)
+
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+
+def createpost(request):
+    if request.method == "POST":
+        title = request.POST.get('postTitle')
+        content = request.POST.get('postContent')
+        new_post = Post(postTitle=title, postContent=content, upVotes=0)
+        new_post.save()
+        return redirect('index')
+
+    return render(request, "articles/createpost.html")

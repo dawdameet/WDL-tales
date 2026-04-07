@@ -1,0 +1,104 @@
+<style>
+  /* Mocking NYT's Typography and Layout */
+  .nyt-article-container {
+    max-width: 650px; /* NYT's standard reading width */
+    margin: 40px auto;
+    font-family: "Cheltenham", "Georgia", serif;
+    color: #121212;
+    line-height: 1.6;
+    padding: 0 20px;
+  }
+
+  .nyt-headline {
+    font-family: "imperial", "georgia", serif;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  .nyt-meta-bar {
+    border-top: 1px solid #e2e2e2;
+    border-bottom: 1px solid #e2e2e2;
+    padding: 10px 0;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #666;
+  }
+
+  .nyt-content {
+    font-family: "georgia", serif;
+    font-size: 18px;
+    color: #333;
+    margin-top: 25px;
+    white-space: pre-wrap; /* Preserves line breaks from your textarea */
+  }
+
+  .nyt-dropcap::first-letter {
+    float: left;
+    font-size: 75px;
+    line-height: 60px;
+    padding-top: 4px;
+    padding-right: 8px;
+    padding-left: 3px;
+    font-family: "Cheltenham", serif;
+  }
+
+  /* The Upvote Button Style */
+  .nyt-upvote-btn {
+    background: none;
+    border: 1px solid #121212;
+    color: #121212;
+    padding: 5px 12px;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nyt-upvote-btn:hover {
+    background-color: #121212;
+    color: #fff;
+  }
+
+  .nyt-back-link {
+    display: block;
+    margin-bottom: 20px;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #326891;
+    text-decoration: none;
+    font-weight: 700;
+  }
+</style>
+
+<article class="nyt-article-container">
+  <a href="{% url 'index' %}" class="nyt-back-link">← Back to News</a>
+
+  <h1 class="nyt-headline">{{ post.postTitle }}</h1>
+  
+  <div class="nyt-meta-bar">
+    <span>By The Editorial Board | {{ post.postCreatedAt|date:"F j, Y" }}</span>
+    
+    <form action="{% url 'upvote' post.id %}" method="POST" style="margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="nyt-upvote-btn">
+        {{ post.upVotes }} Recommendations
+      </button>
+    </form>
+  </div>
+
+  <p class="nyt-content nyt-dropcap">
+    {{ post.postContent }}
+  </p>
+</article>
