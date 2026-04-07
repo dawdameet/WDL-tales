@@ -111,3 +111,16 @@ ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_EMAIL_VERIFICATION = 'none' # Set to 'mandatory' for production
+ACCOUNT_LOGOUT_REDIRECT_URL = '/' 
+ADAPTER = 'allauth.account.adapter.DefaultAccountAdapter'
+ACCOUNT_LOGOUT_ON_GET = False 
+ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = True
+
+
+
+ACCOUNT_ADAPTER = 'articles.adapter.MyCustomAdapter'
+
+# Media settings for photo uploads
+import os
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

@@ -1,11 +1,11 @@
-import json        # Required for json.loads()
-import requests    # Required for the API call
+import json       
+import requests    
 from django.http import HttpResponse, JsonResponse  # Required for your return statements
 from django.template import loader
 from django.shortcuts import render, redirect
 from .models import Post
 from django.contrib.auth.decorators import login_required
-# --- Rest of your views below ---
+from .models import Profile
 
 def index(request):
     allposts = Post.objects.all()
@@ -58,7 +58,7 @@ def generate_ai_content(request):
                     json_data = response.json()
                     ai_output = json_data.get('content') or json_data.get('choices')[0]['message']['content']
                 except:
-                    pass # Fall back to raw text if parsing fails
+                    pass 
             
             return JsonResponse({"content": ai_output})
 
@@ -78,3 +78,17 @@ def createpost(request):
         return redirect('index')
 
     return render(request, "articles/createpost.html")
+
+@login_required
+def onboarding(request):
+    profile, created = Profile.objects.get_or_create(user=request.user)
+    
+    if request.method == "POST":
+        profile.bio = request.POST.get('bio')
+        profile.location = request.POST.get('location')
+        if 'photo' in request.FILES:
+            profile.profile_photo = request.FILES['photo']
+        profile.save()
+        return redirect('index')
+
+    return render(request, "articles/onboarding.html")

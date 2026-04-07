@@ -1,0 +1,107 @@
+<style>
+  /* Your Provided NYT Styles */
+  .nyt-article-container {
+    max-width: 650px; 
+    margin: 40px auto;
+    font-family: "Cheltenham", "Georgia", serif;
+    color: #121212;
+    line-height: 1.6;
+    padding: 0 20px;
+  }
+
+  .nyt-headline {
+    font-family: "imperial", "georgia", serif;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  .nyt-meta-bar {
+    border-top: 1px solid #e2e2e2;
+    border-bottom: 1px solid #e2e2e2;
+    padding: 10px 0;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #666;
+  }
+
+  /* Form specific adjustments to match the aesthetic */
+  .nyt-input {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    font-family: "georgia", serif;
+    font-size: 18px;
+    margin-bottom: 30px;
+    outline: none;
+  }
+
+  .nyt-input:focus {
+    border-bottom: 1px solid #121212;
+  }
+
+  label {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #666;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .nyt-submit-btn {
+    background: #121212;
+    border: 1px solid #121212;
+    color: #fff;
+    padding: 10px 20px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nyt-submit-btn:hover {
+    background-color: #fff;
+    color: #121212;
+  }
+</style>
+
+<div class="nyt-article-container">
+    <a href="/" class="nyt-back-link">← Skip to Feed</a>
+    
+    <h1 class="nyt-headline">Set Up Your Author Profile</h1>
+    
+    <div class="nyt-meta-bar">
+        <span>Account Registration</span>
+        <span>Step 2 of 2</span>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <label for="photo">Author Photograph</label>
+        <input type="file" name="photo" id="photo" class="nyt-input" accept="image/*" style="border-bottom: none;">
+
+        <label for="location">Primary Bureau (Location)</label>
+        <input type="text" name="location" id="location" class="nyt-input" placeholder="e.g., London, UK">
+
+        <label for="bio">Editorial Biography</label>
+        <textarea name="bio" id="bio" class="nyt-input" rows="5" placeholder="Write a brief bio..."></textarea>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="nyt-submit-btn">Publish Profile & Continue</button>
+        </div>
+    </form>
+</div>
