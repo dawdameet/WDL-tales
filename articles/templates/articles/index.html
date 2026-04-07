@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,12 +21,19 @@
             padding: 20px;
         }
 
-        /* --- HEADER / LOGO SECTION --- */
-        .nyt-header {
-            text-align: center;
+        /* --- HEADER & AUTH TOOLS --- */
+        .nyt-header-container {
             border-bottom: 1px solid #000;
-            padding: 20px 0 10px 0;
             margin-bottom: 40px;
+        }
+
+        .nyt-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0 10px 0;
+            position: relative;
+            /* Anchor for absolute positioning */
         }
 
         .nyt-logo {
@@ -37,6 +45,57 @@
             text-transform: capitalize;
         }
 
+        .nyt-auth-tools {
+            position: absolute;
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #121212;
+            display: block;
+        }
+
+        .avatar-fallback {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-link {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #121212;
+            border: 1px solid #121212;
+            padding: 6px 12px;
+            background: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-link:hover {
+            background-color: #121212;
+            color: #fff;
+        }
+
         .nyt-date-bar {
             font-family: Arial, sans-serif;
             font-size: 11px;
@@ -44,7 +103,6 @@
             text-transform: uppercase;
             padding: 8px 0;
             border-top: 1px solid #e2e2e2;
-            margin-top: 10px;
             display: flex;
             justify-content: center;
         }
@@ -68,7 +126,7 @@
         }
 
         .nyt-create-btn {
-            background-color: #326891; /* Signature NYT Action Blue */
+            background-color: #326891;
             color: #fff;
             font-family: Arial, sans-serif;
             font-size: 11px;
@@ -77,13 +135,7 @@
             padding: 8px 16px;
             border-radius: 3px;
             text-decoration: none;
-            letter-spacing: 0.05em;
             border: none;
-            transition: background 0.2s;
-        }
-
-        .nyt-create-btn:hover {
-            background-color: #265171;
         }
 
         /* --- POST LIST --- */
@@ -110,10 +162,6 @@
             margin-bottom: 5px;
         }
 
-        .nyt-post-link:hover {
-            color: #666;
-        }
-
         .nyt-post-meta {
             font-family: Arial, sans-serif;
             font-size: 11px;
@@ -128,60 +176,89 @@
             color: #326891;
         }
 
-        .nyt-empty {
-            font-family: "Georgia", serif;
-            font-style: italic;
-            color: #666;
-            text-align: center;
-            padding: 50px 0;
-        }
-
-        /* Responsive adjustment */
         @media (max-width: 600px) {
-            .nyt-logo { font-size: 32px; }
-            .nyt-post-link { font-size: 20px; }
+            .nyt-logo {
+                font-size: 32px;
+            }
+
+            .nyt-auth-tools {
+                position: static;
+                margin-top: 10px;
+                justify-content: center;
+            }
+
+            .nyt-header {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <div class="nyt-wrapper">
-        <header class="nyt-header">
-            <h1 class="nyt-logo">The WDL Tales</h1>
+        <div class="nyt-header-container">
+            <header class="nyt-header">
+                <h1 class="nyt-logo">The WDL Tales</h1>
+
+                <div class="nyt-auth-tools">
+                    {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="auth-link">Logout</button>
+                    </form>
+
+                    <a href="{% url 'onboarding' %}">
+                        {% if request.user.profile.profile_photo %}
+                        <img src="{{ request.user.profile.profile_photo.url }}" alt="Profile" class="avatar-circle">
+                        {% else %}
+                        <div class="avatar-fallback">
+                            {{ request.user.email|slice:":1"|upper }}
+                        </div>
+                        {% endif %}
+                    </a>
+                    {% else %}
+                    <a href="{% url 'account_login' %}" class="auth-link">Log In</a>
+                    {% endif %}
+                </div>
+            </header>
+
             <div class="nyt-date-bar">
-                <span>Tuesday, March 24, 2026</span>
+                <span>Tuesday, April 7, 2026</span>
             </div>
-        </header>
+        </div>
 
         <div class="nyt-action-bar">
             <span class="nyt-section-label">All Articles</span>
-            <!-- <a href="/posts/new/" class="nyt-create-btn">+ Create Post</a> -->
             <a href="{% url 'createpost' %}" class="nyt-create-btn">Create Post</a>
         </div>
 
         <main>
             {% if allposts %}
-                <ul class="nyt-list">
-                    {% for post in allposts %}
-                        <li class="nyt-list-item">
-                            <a class="nyt-post-link" href="/{{ post.id }}/">
-                                {{ post.postTitle }}
-                            </a>
-                            <div class="nyt-post-meta">
-                                <span>Published Today</span>
-                                <span>•</span>
-                                <span class="nyt-upvotes">{{ post.upVotes }} Recommendations</span>
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
+            <ul class="nyt-list">
+                {% for post in allposts %}
+                <li class="nyt-list-item">
+                    <a class="nyt-post-link" href="/{{ post.id }}/">
+                        {{ post.postTitle }}
+                    </a>
+                    <div class="nyt-post-meta">
+                        <span style="color: #121212; font-weight: 700;">By {{ post.author.email }}</span>
+                        <span>•</span>
+                        <span>{{ post.postCreatedAt|date:"F d, Y" }}</span>
+                        <span>•</span>
+                        <span class="nyt-upvotes">{{ post.upVotes }} Recommendations</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
             {% else %}
-                <div class="nyt-empty">
-                    <p>No posts are available in this section at the moment.</p>
-                </div>
+            <div style="text-align:center; padding: 50px; font-style: italic; color: #666;">
+                <p>No posts available.</p>
+            </div>
             {% endif %}
         </main>
     </div>
 
 </body>
+
 </html>

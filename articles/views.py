@@ -73,12 +73,17 @@ def createpost(request):
     if request.method == "POST":
         title = request.POST.get('postTitle')
         content = request.POST.get('postContent')
-        new_post = Post(postTitle=title, postContent=content, upVotes=0)
+        # Attach the logged-in user as the author
+        new_post = Post(
+            postTitle=title, 
+            postContent=content, 
+            upVotes=0, 
+            author=request.user
+        )
         new_post.save()
         return redirect('index')
 
     return render(request, "articles/createpost.html")
-
 @login_required
 def onboarding(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
